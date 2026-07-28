@@ -1,6 +1,6 @@
 # Tails of Equestria - Character Sheet Editor
 
-A vanilla client-side web application designed to create and manage character sheets for the tabletop roleplaying game *Tails of Equestria*. This tool provides an interactive, stylized interface for building pony characters (Earth Pony, Pegasus, Unicorn) and tracking their stats, talents, and leveling history.
+A vanilla client-side web application designed to create and manage character sheets for the tabletop roleplaying game *Tails of Equestria*. This tool provides an interactive, stylized interface for building pony characters (Earth Pony, Pegasus, Unicorn) and tracking their stats, talents, and leveling history. View it [here](https://thriggle.github.io/PersistentPonies/).
 
 ## Architecture
 
