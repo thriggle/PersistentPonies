@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tails of Equestria - Character Sheet</title>
+    <meta name="description" content="A character sheet editor for the Tails of Equestria TTRPG.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="logo">
+                <h1>Character Sheet</h1>
+            </div>
+            <div class="actions">
+                <button id="theme-toggle" class="btn btn-icon" aria-label="Toggle Theme">
+                    <!-- SVG for moon/sun icon will be injected via JS -->
+                    <span class="icon">🌙</span>
+                </button>
+                <button id="btn-import" class="btn btn-secondary">Import</button>
+                <button id="btn-export" class="btn btn-primary">Export JSON</button>
+                <input type="file" id="file-import" accept=".json" style="display: none;">
+            </div>
+        </header>
+
+        <main class="character-sheet">
+            <!-- Hero Section: Core Identity -->
+            <section class="identity-section card glass">
+                <div class="identity-grid">
+                    <div class="form-group span-2">
+                        <label for="char-name">Pony Name</label>
+                        <div style="display: flex; gap: 0.5rem; align-items: stretch;">
+                            <input type="text" id="char-name" class="input-lg" placeholder="e.g. Twilight Sparkle" style="flex: 1;">
+                            <select id="name-tag-select" class="input-md" title="Select Name Theme" style="max-width: 150px;">
+                                <option value="random_tag">Random Tag</option>
+                                <option value="any">Any (True Random)</option>
+                            </select>
+                            <button id="btn-generate-name" class="btn btn-secondary" title="Generate Name" style="font-size: 1.5rem; padding: 0 0.5rem;">🎲</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="char-race">Race</label>
+                        <select id="char-race" class="input-lg">
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="char-element">Element of Harmony</label>
+                        <select id="char-element" class="input-lg">
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="char-level">Level</label>
+                        <input type="number" id="char-level" class="input-lg" min="1" value="1">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stats Section -->
+            <section class="stats-section">
+                <div class="stat-card glass trait-card" data-trait="body">
+                    <h2>Body</h2>
+                    <select class="dice-select" id="trait-body"></select>
+                </div>
+                <div class="stat-card glass trait-card" data-trait="mind">
+                    <h2>Mind</h2>
+                    <select class="dice-select" id="trait-mind"></select>
+                </div>
+                <div class="stat-card glass trait-card" data-trait="charm">
+                    <h2>Charm</h2>
+                    <select class="dice-select" id="trait-charm"></select>
+                </div>
+                <div class="stat-card glass stamina-card">
+                    <h2>Stamina</h2>
+                    <div class="stamina-controls">
+                        <input type="number" id="stamina-current" class="stamina-input">
+                        <span class="stamina-divider">/</span>
+                        <span id="stamina-max" class="stamina-max">0</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Details Layout -->
+            <div class="layout-grid">
+                <!-- Left Column -->
+                <div class="column-left">
+                    <section class="card glass">
+                        <header class="card-header">
+                            <h2>Talents</h2>
+                            <button id="btn-add-talent" class="btn btn-sm btn-outline">+ Add Talent</button>
+                        </header>
+                        <div id="talents-list" class="list-container">
+                            <!-- Populated by JS -->
+                        </div>
+                    </section>
+
+                    <section class="card glass">
+                        <header class="card-header">
+                            <h2>Leveling History</h2>
+                            <button id="btn-add-history" class="btn btn-sm btn-outline">+ Add Log</button>
+                        </header>
+                        <div class="info-text">Track your choices when leveling up (e.g. "Increased Body to d6, added Teleport d4").</div>
+                        <div id="history-list" class="list-container">
+                            <!-- Populated by JS -->
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Right Column -->
+                <div class="column-right">
+                    <section class="card glass">
+                        <header class="card-header">
+                            <h2>Cutie Mark</h2>
+                        </header>
+                        <div class="cutie-mark-container">
+                            <div class="form-group">
+                                <label for="cutie-mark-desc">Description</label>
+                                <input type="text" id="cutie-mark-desc" placeholder="e.g. Three pink butterflies">
+                            </div>
+                            
+                            <div class="cm-tabs">
+                                <button id="tab-btn-visual" class="cm-tab-btn active" data-tab="visual">Visual Editor</button>
+                                <button id="tab-btn-advanced" class="cm-tab-btn" data-tab="advanced">Advanced (SVG)</button>
+                            </div>
+
+                            <div id="cm-tab-visual" class="cm-tab-content active">
+                                <div class="cm-layers-header">
+                                    <h3>Layers</h3>
+                                    <button id="btn-add-cm-layer" class="btn btn-sm btn-outline">+ Add Shape</button>
+                                </div>
+                                <div id="cm-layers-list" class="list-container cm-layers-list">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+
+                            <div id="cm-tab-advanced" class="cm-tab-content" style="display: none;">
+                                <div class="info-text" style="color: var(--accent-color);">Editing raw SVG will override the visual layers output. Switching back to visual will overwrite manual SVG edits.</div>
+                                <div class="form-group">
+                                    <label for="cutie-mark-svg">SVG (Raw Code)</label>
+                                    <textarea id="cutie-mark-svg" rows="3" placeholder="<svg>...</svg>"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="svg-preview-box">
+                                <div id="svg-preview" class="svg-preview">
+                                    <!-- Rendered SVG goes here -->
+                                    <span class="placeholder-text">Preview</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="card glass">
+                        <header class="card-header">
+                            <h2>Quirks</h2>
+                            <button id="btn-add-quirk" class="btn btn-sm btn-outline">+ Add</button>
+                        </header>
+                        <div id="quirks-list" class="list-container">
+                            <!-- Populated by JS -->
+                        </div>
+                    </section>
+
+                    <section class="card glass">
+                        <header class="card-header">
+                            <h2>Inventory</h2>
+                            <button id="btn-add-inventory" class="btn btn-sm btn-outline">+ Add</button>
+                        </header>
+                        <div id="inventory-list" class="list-container">
+                            <!-- Populated by JS -->
+                        </div>
+                        <div class="bits-container mt-4">
+                            <label for="char-bits" class="bits-label">Bits 🪙</label>
+                            <input type="number" id="char-bits" class="input-md" min="0" value="0">
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Template for Talent Item -->
+    <template id="tpl-talent">
+        <div class="talent-item">
+            <div class="talent-header">
+                <input type="text" class="talent-name input-md" placeholder="Talent Name" list="talents-datalist">
+                <select class="talent-dice input-md"></select>
+                <button class="btn-remove btn-icon" title="Remove" aria-label="Remove Talent">×</button>
+            </div>
+            <textarea class="talent-notes input-md" rows="2" placeholder="Notes"></textarea>
+            <div class="talent-desc-hint" style="font-size: var(--font-xs); color: var(--text-secondary); margin-top: 0.25rem;"></div>
+        </div>
+    </template>
+    
+    <datalist id="talents-datalist"></datalist>
+
+    <!-- Template for Cutie Mark Layer -->
+    <template id="tpl-cm-layer">
+        <div class="cm-layer-item">
+            <div class="cm-layer-header">
+                <span class="cm-layer-handle" title="Drag to reorder (visual only)">≡</span>
+                <select class="cm-layer-stencil input-md"></select>
+                <div class="cm-layer-actions">
+                    <button class="btn-duplicate btn-icon" title="Duplicate">⧉</button>
+                    <button class="btn-remove btn-icon" title="Remove">×</button>
+                </div>
+            </div>
+            <div class="cm-layer-controls">
+                <div class="cm-color-pickers">
+                    <!-- Populated by JS -->
+                </div>
+                <div class="cm-sliders">
+                    <div class="slider-group">
+                        <label>Size</label>
+                        <input type="range" class="cm-scale" min="0.1" max="3" step="0.1" value="1">
+                    </div>
+                    <div class="slider-group">
+                        <label>Rot</label>
+                        <input type="range" class="cm-rotation" min="0" max="360" step="1" value="0">
+                    </div>
+                    <div class="slider-group">
+                        <label>X</label>
+                        <input type="range" class="cm-x" min="-50" max="150" step="1" value="50">
+                    </div>
+                    <div class="slider-group">
+                        <label>Y</label>
+                        <input type="range" class="cm-y" min="-50" max="150" step="1" value="50">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
